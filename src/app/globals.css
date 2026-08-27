@@ -1,0 +1,140 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   Studio Brutaal — design system
+   Dark / cinematic / editorial. Ported from the V1 prototype.
+   Yellow (#DFDC00) is reserved for current-state / action / CTA.
+   ============================================================ */
+
+:root {
+  --ink: #0a0a08;
+  --ink-2: #121210;
+  --ink-3: #1a1a16;
+  --paper: #f2f1e9;
+  --dim: #a8a79c;
+  --faint: #6e6d62;
+  --line: rgba(242, 241, 233, 0.12);
+  --line-2: rgba(242, 241, 233, 0.22);
+  --yellow: #dfdc00;
+  --yellow-w: rgba(223, 220, 0, 0.12);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+  body {
+    background: var(--ink);
+    color: var(--paper);
+    font-family: "Archivo", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection { background: var(--yellow); color: var(--ink); }
+  a { color: inherit; text-decoration: none; }
+  /* film grain overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@layer components {
+  .sb-wrap { @apply mx-auto w-full max-w-content px-5 sm:px-8 lg:px-14; position: relative; z-index: 2; }
+
+  .sb-label {
+    font-family: "Space Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .sb-display {
+    font-family: "Archivo Expanded", "Archivo", sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .sb-mono { font-family: "Space Mono", monospace; }
+
+  /* buttons */
+  .sb-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    font-family: "Space Mono", monospace; font-weight: 700; font-size: 12px;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    padding: 13px 20px; border: 1px solid var(--line-2); background: transparent;
+    color: var(--paper); cursor: pointer; text-align: center;
+    transition: background 0.16s, color 0.16s, border-color 0.16s;
+  }
+  .sb-btn:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+  .sb-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .sb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .sb-btn:disabled:hover { background: transparent; color: var(--paper); border-color: var(--line-2); }
+  .sb-btn--solid { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+  .sb-btn--solid:hover { background: var(--paper); border-color: var(--paper); }
+  .sb-btn--block { width: 100%; }
+  .sb-btn--sm { padding: 9px 14px; font-size: 11px; }
+
+  /* status pills */
+  .sb-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: "Space Mono", monospace; font-size: 10px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; padding: 4px 8px;
+    border: 1px solid var(--line); color: var(--dim);
+  }
+  .sb-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .sb-pill--yellow { color: var(--ink); background: var(--yellow); border-color: var(--yellow); }
+  .sb-pill--ok { color: var(--paper); border-color: var(--line-2); }
+  .sb-pill--faint { color: var(--faint); }
+
+  /* cinematic flat frame */
+  .sb-frame { position: relative; background: var(--ink-2); border: 1px solid var(--line); overflow: hidden; }
+  .sb-frame .grain {
+    position: absolute; inset: 0; opacity: 0.5; mix-blend-mode: screen;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  }
+  .sb-frame .bars {
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(115deg, transparent 0 46px, rgba(242, 241, 233, 0.025) 46px 47px);
+  }
+  .sb-frame .tc {
+    position: absolute; font-family: "Space Mono", monospace; font-size: 10px;
+    letter-spacing: 0.14em; color: var(--dim); text-transform: uppercase;
+  }
+  .sb-frame .corner { position: absolute; width: 22px; height: 22px; border: 1px solid var(--line-2); }
+
+  /* inputs */
+  .sb-input, .sb-textarea {
+    width: 100%; background: var(--ink-2); color: var(--paper);
+    border: 1px solid var(--line); padding: 12px 14px;
+    font-family: "Archivo", sans-serif; font-size: 15px; line-height: 1.5;
+  }
+  .sb-textarea { min-height: 120px; resize: vertical; }
+  .sb-input:focus-visible, .sb-textarea:focus-visible {
+    outline: 2px solid var(--yellow); outline-offset: 0; border-color: transparent;
+  }
+  .sb-input::placeholder, .sb-textarea::placeholder { color: var(--faint); }
+  .sb-select {
+    width: 100%; background: var(--ink-2); color: var(--paper);
+    border: 1px solid var(--line); padding: 12px 14px;
+    font-family: "Archivo", sans-serif; font-size: 15px;
+  }
+  .sb-select:focus-visible { outline: 2px solid var(--yellow); outline-offset: 0; }
+}
+
+/* hide scrollbars on horizontal nav */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
