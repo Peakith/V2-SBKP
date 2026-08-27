@@ -1,51 +1,100 @@
 # Studio Brutaal — Project Hub
 
-Prototype (V1) van een premium klantportaal voor filmagency **Studio Brutaal**.
-Eén fictief demoproject: *Jeugdbrandweer Campagne 2026* voor Veiligheidsregio
-Midden- en West-Brabant.
+Een premium **client portal** waarmee Studio Brutaal filmproducties met echte
+klanten kan begeleiden. Twee kanten:
 
-> "Wij maken films voor merken die niet te negeren zijn." — *Lef loont.*
+- **Client Portal** — de klant ziet in één oogopslag: waar staat mijn project,
+  wat gebeurt er nu, moet ik iets doen, en wat komt hierna.
+- **Studio Brutaal Admin** — één omgeving om klanten en projecten te beheren,
+  zonder informatie dubbel in te voeren.
 
-## Openen
+> "Wij maken films voor merken die niet te negeren zijn." — _Lef loont._
 
-Het is één self-contained bestand. Open gewoon:
+Dit is de MVP: een serieus product dat naar productie kan, gebouwd bovenop de
+visuele richting van het V1-prototype (bewaard in [`prototype/`](./prototype)).
+
+---
+
+## Stack
+
+| Laag        | Keuze                                        |
+| ----------- | -------------------------------------------- |
+| Framework   | Next.js 14 (App Router) + TypeScript         |
+| Styling     | Tailwind CSS + design tokens van het merk    |
+| Data / auth | Supabase (Postgres, Auth, Storage, RLS)      |
+| Hosting     | Vercel-ready                                  |
+
+Geen data of secrets in de frontend: alle toegang loopt via Supabase Row Level
+Security, bestanden via een private Storage-bucket met signed URLs.
+
+---
+
+## Snel starten
+
+Volledige stap-voor-stap staat in **[SETUP.md](./SETUP.md)**. Kort:
+
+```bash
+# 1. Dependencies
+npm install
+
+# 2. Supabase project aanmaken → migraties draaien (supabase/migrations/*)
+#    daarna .env.local vullen (zie .env.example)
+cp .env.example .env.local   # en invullen
+
+# 3. Demo data laden
+node supabase/seed/seed.mjs
+
+# 4. Draaien
+npm run dev                  # http://localhost:3000
+```
+
+### Demo logins
+
+Na het seeden (password óf magic link werkt):
+
+| Rol    | E-mail                  | Wachtwoord          |
+| ------ | ----------------------- | ------------------- |
+| Admin  | `lars@studiobrutaal.nl` | `studiobrutaal2026` |
+| Klant  | `teun@vrmwb.nl`         | `welkom2026`        |
+| Klant  | `mila@noorderlicht.nl`  | `welkom2026`        |
+
+---
+
+## Projectstructuur
 
 ```
-index.html
+src/
+  app/
+    login/                 magic-link + wachtwoord login
+    auth/                  callback + signout
+    portal/                CLIENT PORTAL
+      page.tsx             multi-project landing (Actief / Archief)
+      [projectId]/         volledige projectpagina + client-acties
+    admin/                 STUDIO BRUTAAL ADMIN
+      page.tsx             projecten-dashboard
+      clients/new/         klant aanmaken
+      projects/new/        project aanmaken (met template)
+      projects/[id]/       project beheren (alle quick actions)
+      actions.ts           admin server actions (met admin-guard)
+  components/              gedeelde UI (design system)
+  lib/
+    supabase/              server / browser / admin / middleware clients
+    queries.ts             data-loading (RLS-scoped)
+    types.ts               DB types
+    status.ts              enum → NL labels + pill-varianten
+    templates.ts           projecttemplates (fases)
+supabase/
+  migrations/              0001 schema · 0002 RLS · 0003 storage
+  seed/seed.mjs            demo data
+prototype/index.html       het originele V1-prototype (referentie)
 ```
 
-Dubbelklik het bestand of open het in een browser — geen build, geen server,
-geen dependencies. In Claude opent het direct als preview/artifact.
+## Beveiliging in het kort
 
-## Wat zit erin
+- Niet-ingelogde gebruikers zien **niets** — middleware + RLS.
+- Een klant ziet uitsluitend projecten waaraan die gekoppeld is (`project_members`).
+- Admin-routes zijn afgeschermd voor clients (middleware + `requireAdmin`).
+- De service-role key wordt **alleen** server-side gebruikt, nooit in de client.
+- Bestanden staan in een private bucket; toegang per project via RLS.
 
-Één uitzonderlijk goede projectpagina die de klant in één oogopslag laat zien:
-
-1. **Waar staan we?** — hero + 6-fase productie-stepper (Strategie → Delivery)
-2. **Wat gebeurt er nu?** — *Next up* (draaidag) + verticale project-timeline
-3. **Wat moeten wij doen?** — *Action required* (casting goedkeuren) in accentgeel
-4. **Wat hierna?** — Creative / treatment, First cut + feedback, Deliverables, Documents
-
-### Interacties (frontend-states, geen backend)
-- Scroll-spy navigatie tussen secties
-- Treatment / moodboard openen (modal)
-- First cut bekijken + feedback typen en versturen → lokale bevestiging
-- Casting bekijken, feedback geven én goedkeuren
-- Deliverables & documenten openen (mock download)
-
-## Techniek
-
-- Puur HTML + CSS + vanilla JS in `index.html`. Geen framework, geen dependencies.
-- Alle klant-/projectdata staat als één `PROJECT` object in het script — later
-  eenvoudig te vervangen door echte data of een API.
-
-## Visuele identiteit
-
-- Achtergrond bijna-zwart, gebroken-witte tekst, accent `#DFDC00`
-- Typografie: Archivo Expanded (display) · Archivo (body) · Space Mono (labels/data)
-- Editorial / cinematic, veel witruimte, sterk grid — geen SaaS-esthetiek
-
-## Bewust NIET in V1
-
-Geen database, auth, login, CMS, API-koppelingen, Moneybird, e-mail of
-Vercel-config. Uitsluitend lokale mockdata om UX en vormgeving te testen.
+Zie [SETUP.md](./SETUP.md) voor deploy naar Vercel.
